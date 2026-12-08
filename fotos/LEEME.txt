@@ -1,0 +1,11 @@
+Sube aquí las fotos y los videos de la galería (botón "Add file" > "Upload files").
+
+- Orden: se muestran por orden de nombre. Para elegir el orden, empieza el nombre con un número: 01, 02, 03...
+- Pie de foto: el nombre del archivo se muestra como pie de foto (sin el número ni la extensión).
+  Ejemplo: "03 Nuestro viaje a Monte Alban.jpg" se ve como "Nuestro viaje a Monte Alban".
+  Los nombres automáticos de la cámara (IMG_1234, WhatsApp Image...) no se muestran.
+- Fotos: JPG, PNG o WebP. Las fotos HEIC del iPhone no se ven en todos los navegadores; conviértelas a JPG.
+- Videos: MP4 de máximo 25 MB (límite de GitHub al subir desde el navegador).
+  Si tu video pesa más, usa la herramienta comprimir.html de tu sitio.
+
+Este archivo no aparece en el sitio.

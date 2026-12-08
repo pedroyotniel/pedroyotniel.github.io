@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comprimir video para el sitio</title><meta name="robots" content="noindex">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101712);--ink:light-dark(#1d2a1f,#ecf1ea);--soft:light-dark(#5b6b5d,#a9b8aa);--stone:light-dark(#4f6e4c,#6f9168);--stone2:light-dark(#e9efe6,#18231a);--bug:light-dark(#b3245f,#e0598f)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:28px 16px 48px}h1{font:400 30px Georgia,serif;margin:0 0 8px}
+.drop{display:block;border:2px dashed var(--stone);border-radius:16px;padding:28px 18px;text-align:center;cursor:pointer;background:var(--stone2);margin:18px 0}
+.drop b{display:block;font-size:19px}p.hint{color:var(--soft);font-size:15px}
+#out{font-size:16px}#out .err{color:var(--bug)}
+a.dl{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--stone);color:#fff;text-decoration:none;font-weight:600;margin-top:8px}
+progress{width:100%;height:14px}
+</style></head><body><main>
+<h1>Comprimir un video para el sitio de la boda</h1>
+<p class="hint">GitHub solo acepta archivos de hasta 25 MB cuando los subes desde el navegador. Esta herramienta reduce tu video (hasta 1 minuto) a calidad 720p para que quepa. El video no sale de tu computadora: todo se hace aquí mismo.</p>
+<label class="drop"><input type="file" id="f" accept="video/*" hidden><b>Toca aquí para elegir el video</b><span class="hint">Usa Chrome en computadora. Tarda lo mismo que dura el video: no cierres ni cambies de pestaña.</span></label>
+<progress id="pg" max="100" value="0" hidden></progress>
+<div id="out"></div>
+<p class="hint">Cuando termine, descarga el archivo y súbelo a la carpeta <b>fotos</b> de tu repositorio en GitHub.</p>
+</main>
+<script>
+{
+const MAX=24*1024*1024;
+async function compressVideo(file,onp){
+  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)throw new Error('este navegador no puede comprimir videos. Prueba con Chrome o con Safari actualizado.');
+  const url=URL.createObjectURL(file),v=document.createElement('video');
+  v.src=url;v.playsInline=true;v.preload='auto';
+  try{
+    await new Promise((ok,ko)=>{v.onloadedmetadata=ok;v.onerror=()=>ko(new Error('no se pudo leer este video. En iPhone: Ajustes › Cámara › Formatos › «Más compatible».'))});
+    if(v.duration>65)throw new Error('el video dura más de 1 minuto. Recórtalo en tu celular e inténtalo otra vez.');
+    const s=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');
+    c.width=Math.round(v.videoWidth*s/2)*2;c.height=Math.round(v.videoHeight*s/2)*2;
+    const ctx=c.getContext('2d'),st=c.captureStream(30);let ac=null;
+    try{ac=new AudioContext();const src=ac.createMediaElementSource(v),d=ac.createMediaStreamDestination();src.connect(d);d.stream.getAudioTracks().forEach(t=>st.addTrack(t));await ac.resume()}catch(e){}
+    const mime=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4;codecs=avc1,mp4a','video/mp4;codecs=avc1.42E01F,opus','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
+    if(!mime)throw new Error('este navegador no puede comprimir videos. Prueba con Chrome.');
+    const rec=new MediaRecorder(st,{mimeType:mime,videoBitsPerSecond:2200000,audioBitsPerSecond:128000}),parts=[];
+    rec.ondataavailable=e=>e.data.size&&parts.push(e.data);
+    const done=new Promise(r=>rec.onstop=r);
+    let on=true;const draw=()=>{if(!on)return;ctx.drawImage(v,0,0,c.width,c.height);onp(Math.min(99,Math.round(100*v.currentTime/v.duration)));v.requestVideoFrameCallback?v.requestVideoFrameCallback(draw):requestAnimationFrame(draw)};
+    try{await v.play()}catch(e){v.muted=true;await v.play()}
+    rec.start(1000);draw();
+    await new Promise(r=>v.onended=r);
+    on=false;rec.stop();await done;if(ac)ac.close();
+    return new Blob(parts,{type:mime.startsWith('video/mp4')?'video/mp4':'video/webm'});
+  }finally{URL.revokeObjectURL(url)}
+}
+document.getElementById('f').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const out=document.getElementById('out'),pg=document.getElementById('pg');
+  out.textContent='Preparando…';pg.hidden=false;pg.value=0;
+  try{
+    const b=await compressVideo(f,p=>{pg.value=p;out.textContent='Comprimiendo… '+p+' %'});
+    pg.value=100;
+    const mb=(b.size/1048576).toFixed(1);
+    const name=f.name.replace(/\.[^.]+$/,'')+'-web.'+(b.type==='video/mp4'?'mp4':'webm');
+    out.replaceChildren();
+    const p=document.createElement('p');p.textContent='Listo: '+mb+' MB'+(b.size>MAX?' — aún pesa más de 24 MB. Recorta el video en tu celular e inténtalo otra vez.':'.');
+    if(b.size>MAX)p.className='err';
+    out.append(p);
+    if(b.size<=MAX){const a=document.createElement('a');a.className='dl';a.href=URL.createObjectURL(b);a.download=name;a.textContent='Descargar '+name;out.append(a)}
+  }catch(err){pg.hidden=true;out.innerHTML='';const p=document.createElement('p');p.className='err';p.textContent='No se pudo: '+(err.message||err);out.append(p)}
+};
+}
+</script></body></html>
