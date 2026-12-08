@@ -1,7 +1,8 @@
-# MENSAJES PUBLICADOS EN EL SITIO
-# Los mensajes del buzón llegan a tu correo. Si quieres que alguno aparezca en el sitio,
-# cópialo aquí así: el nombre, dos puntos y el mensaje. Deja un renglón en blanco entre mensajes.
+# MENSAJES ESCRITOS A MANO EN EL SITIO (opcional)
+# Los mensajes del buzón se publican solos cuando conectas tu Formulario de Google.
+# Aquí puedes agregar mensajes extra (por ejemplo, de alguien que te escribió por WhatsApp):
+# el nombre, dos puntos y el mensaje. Deja un renglón en blanco entre mensajes.
 # Las líneas que empiezan con # no aparecen en el sitio.
 #
 # Ejemplo (quita el # para publicarlo):
-# María: ¡Muchas felicidades! Nos vemos en Oaxaca.
+# María: ¡Muchas felicidades! 💐 Nos vemos en Oaxaca.

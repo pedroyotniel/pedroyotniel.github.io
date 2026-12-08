@@ -1,18 +1,19 @@
 Nombres: Pedro & Otniel
-Anuncio: Estamos felices de anunciarte nuestro enlace:
-Anuncio en inglés: We are delighted to announce our wedding:
 Fecha: Abril 2027
-Fecha en inglés: April 2027
-Lugar: Oaxaca, Oax., México
-Lugar en inglés: Oaxaca, Oax., Mexico
-Ciudad de origen: Houston, Texas
-Ciudad de destino: Oaxaca, México
-Distancia: 1,417 km
-Frase del viaje: Muchos kilómetros, vuelos y llamadas nos trajeron hasta aquí. Ahora el destino es uno solo.
-Frase del viaje en inglés: Many miles, flights and calls brought us here. Now there is only one destination.
+Lugar: Oaxaca, Méx.
+Ciudad de origen: Houston
+Mensaje de la postal: Gracias por ser parte de nuestra historia. Te anunciamos que nos uniremos en una ceremonia por lo civil.
+Mensaje de la postal en inglés: Thank you for being part of our story. We are happy to announce that we will be united in a civil ceremony.
 Correo para mensajes: otniel.altamirano@gmail.com
+Formulario de mensajes:
+Hoja de mensajes:
 
 # INSTRUCCIONES (las líneas que empiezan con # no aparecen en el sitio)
 # Cambia solo el texto que va después de los dos puntos. No borres las palabras de la izquierda.
-# Correo para mensajes: ahí llegan los mensajes del buzón. Cuando FormSubmit te dé tu código secreto,
-#   puedes escribirlo aquí en lugar de tu correo para que tu dirección no quede visible.
+#
+# BUZÓN PÚBLICO (para que los mensajes se vean en el sitio):
+# Formulario de mensajes: pega aquí el "enlace prellenado" de tu Formulario de Google
+#   (con las palabras NOMBRE, MENSAJE y CIUDAD escritas en las respuestas).
+# Hoja de mensajes: pega aquí el enlace de la Hoja de cálculo de respuestas
+#   (compartida como "Cualquier persona con el enlace: Lector").
+# Mientras estos dos renglones estén vacíos, los mensajes llegan solo a tu correo.
