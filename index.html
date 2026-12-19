@@ -198,22 +198,34 @@ h1,h2{font-family:Italiana,"Cormorant Garamond",serif;font-weight:400;line-heigh
 </section>
 
 <style>
-.grid{columns:3 250px;column-gap:26px}
-.post{break-inside:avoid;-webkit-column-break-inside:avoid;margin:0 0 26px;background:#fbf8f2;padding:12px 12px 4px;box-shadow:0 16px 30px -20px rgba(43,35,32,.6),0 1px 2px rgba(43,35,32,.12)}
-.post:nth-child(3n+1){transform:rotate(-.8deg)}.post:nth-child(3n+2){transform:rotate(.6deg)}
-.post button{display:block;width:100%;padding:0;border:0;background:#2b2320;cursor:zoom-in;position:relative}
-.post img,.post video{display:block;width:100%}
-.post video{min-height:180px}
-.post .tag{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.55);color:#fff;font:13px Jost,sans-serif;letter-spacing:.08em;padding:3px 10px;border-radius:999px}
-.post figcaption{padding:8px 4px 8px;text-align:center}
-.post figcaption:empty{padding:4px}
+.car{position:relative;max-width:1180px;margin:0 auto}
+.track{display:flex;gap:clamp(20px,3.4vw,40px);overflow-x:auto;scroll-snap-type:x mandatory;padding:22px calc(50% - min(39vw,170px)) 40px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.track::-webkit-scrollbar{display:none}
+.slide{flex:0 0 min(78vw,340px);scroll-snap-align:center;min-width:0}
+.pc{position:relative;background:#fbf8f2;padding:12px 12px 14px;box-shadow:0 22px 34px -22px rgba(43,35,32,.65),0 1px 2px rgba(43,35,32,.14);transform:rotate(var(--r,0deg));transition:transform .4s}
+.slide.on .pc{transform:rotate(0deg) translateY(-6px)}
+.pc button{display:block;width:100%;padding:0;border:0;background:#2b2320;cursor:zoom-in;position:relative;aspect-ratio:4/5;overflow:hidden}
+.pc img,.pc video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.pc .tag{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.55);color:#fff;font:13px Jost,sans-serif;letter-spacing:.08em;padding:3px 10px;border-radius:999px}
+.pc .pm{position:absolute;right:6px;bottom:44px;width:42%;color:#2b2320;opacity:.55;transform:rotate(-9deg);pointer-events:none}
+.pc figcaption{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:10px 4px 0}
+.pc figcaption .hand{font-size:24px;line-height:1.2}
+.pc figcaption .lbl{white-space:nowrap}
+.cnav{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:2px}
+.cnav button.arr{width:48px;height:48px;border-radius:50%;border:1px solid var(--gold);background:linear-gradient(#741b2e,#5a1222);color:#f6e7c1;font:22px/1 "Cormorant Garamond",serif;cursor:pointer;box-shadow:inset 0 0 0 3px #5a1222,inset 0 0 0 4px rgba(226,201,138,.55)}
+.cnav button.arr:focus-visible,.dots button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.dots{display:flex;gap:8px}
+.dots button{width:12px;height:12px;padding:0;border-radius:50%;border:1px solid var(--wine);background:transparent;cursor:pointer;position:relative}
+.dots button::after{content:"";position:absolute;inset:-16px}
+.dots button[aria-current="true"]{background:var(--wine)}
 .note{text-align:center;color:var(--soft);font-style:italic}
 </style>
-<section class="band" style="padding-top:8px" aria-labelledby="galT">
-  <div class="wrap">
-    <div class="sec-h"><span class="lbl">Postales · <i>Postcards</i></span><h2 id="galT" style="margin-top:8px">Nuestros momentos</h2><span class="en">Our moments</span></div>
-    <p class="note" id="galNote">Pronto compartiremos más postales.<span class="en">More postcards coming soon.</span></p>
-    <div class="grid" id="grid"></div>
+<section class="band" style="padding-top:8px;padding-inline:0" aria-labelledby="galT">
+  <div class="sec-h" style="padding-inline:16px"><span class="lbl">Postales · <i>Postcards</i></span><h2 id="galT" style="margin-top:8px">Nuestros momentos</h2><span class="en">Our moments</span></div>
+  <p class="note" id="galNote">Pronto compartiremos más postales.<span class="en">More postcards coming soon.</span></p>
+  <div class="car" id="car" hidden>
+    <div class="track" id="grid" tabindex="0" aria-label="Carrusel de postales"></div>
+    <div class="cnav"><button class="arr" id="cPrev" type="button" aria-label="Postal anterior">‹</button><div class="dots" id="dots"></div><button class="arr" id="cNext" type="button" aria-label="Postal siguiente">›</button></div>
   </div>
 </section>
 
@@ -361,9 +373,31 @@ function mediaEl(it,big){
   if(it.kind==='image')return el('img',{src:url(it.path,it.sha),alt:it.cap||'Postal',loading:big?'eager':'lazy',decoding:'async'});
   const v=el('video',{src:url(it.path,it.sha)+(big?'':'#t=0.1'),playsinline:'',preload:'metadata'});
   if(big){v.controls=true;v.autoplay=true}else v.muted=true;return v}
-function renderGal(){const g=$('grid');g.replaceChildren();
-  media.forEach((it,i)=>g.append(el('figure',{class:'post'},el('button',{'aria-label':'Ampliar '+(it.cap||'postal'),onclick:()=>{idx=i;showLb()}},mediaEl(it,false),it.kind==='video'?el('span',{class:'tag',text:'▶ Video'}):null),el('figcaption',{class:'hand',text:it.cap}))));
-  $('galNote').hidden=media.length>0}
+const ROT=['-1.6deg','1.2deg','-.6deg','1.8deg','-1.2deg'];
+function pmSvg(){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 230 110');s.setAttribute('class','pm');s.setAttribute('aria-hidden','true');s.innerHTML='<use href="#postmark"/>';return s}
+function renderGal(){const g=$('grid'),dots=$('dots');g.replaceChildren();dots.replaceChildren();
+  media.forEach((it,i)=>{
+    const m=mediaEl(it,false);
+    if(it.kind==='image')m.addEventListener('load',()=>{const r=m.naturalWidth/m.naturalHeight;m.style.objectPosition=r>1.15?'50% 55%':r<.7?'50% 28%':'50% 45%'});
+    const fig=el('figure',{class:'pc',style:'--r:'+ROT[i%ROT.length]},
+      el('button',{'aria-label':'Ampliar '+(it.cap||'postal'),onclick:()=>{idx=i;showLb()}},m,it.kind==='video'?el('span',{class:'tag',text:'▶ Video'}):null),
+      pmSvg(),
+      el('figcaption',{},el('span',{class:'hand',text:it.cap||''}),el('span',{class:'lbl',text:'Nº '+String(i+1).padStart(2,'0')})));
+    g.append(el('div',{class:'slide','aria-label':`Postal ${i+1} de ${media.length}`},fig));
+    dots.append(el('button',{type:'button','aria-label':'Ir a la postal '+(i+1),onclick:()=>go(i)}));
+  });
+  $('galNote').hidden=media.length>0;$('car').hidden=media.length===0;dots.hidden=media.length>12;
+  requestAnimationFrame(markOn);
+}
+let cur=0;
+function go(i){const sl=$('grid').children;if(!sl.length)return;i=(i+sl.length)%sl.length;const t=$('grid'),c=sl[i];t.scrollTo({left:c.offsetLeft-(t.clientWidth-c.clientWidth)/2,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+function markOn(){const t=$('grid'),sl=[...t.children];if(!sl.length)return;const mid=t.scrollLeft+t.clientWidth/2;let best=0,bd=1e9;
+  sl.forEach((c,i)=>{const d=Math.abs(c.offsetLeft+c.clientWidth/2-mid);if(d<bd){bd=d;best=i}});cur=best;
+  sl.forEach((c,i)=>c.classList.toggle('on',i===best));[...$('dots').children].forEach((d,i)=>d.setAttribute('aria-current',i===best?'true':'false'))}
+let st;$('grid').addEventListener('scroll',()=>{cancelAnimationFrame(st);st=requestAnimationFrame(markOn)},{passive:true});
+$('cPrev').onclick=()=>go(cur-1);$('cNext').onclick=()=>go(cur+1);
+$('grid').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}});
+addEventListener('resize',()=>requestAnimationFrame(markOn));
 function showLb(){const it=media[idx];if(!it)return;$('lbBody').replaceChildren(mediaEl(it,true));$('lbC').textContent=it.cap||'';$('lb').hidden=false;document.body.classList.add('lock')}
 function closeLb(){$('lb').hidden=true;$('lbBody').replaceChildren();document.body.classList.remove('lock')}
 const step=d=>{idx=(idx+d+media.length)%media.length;showLb()};
@@ -392,9 +426,12 @@ async function loadSheet(){
   if(!sheetId)return[];
   try{const r=await fetch(`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&_=${Date.now()}`);if(!r.ok)return[];
     const rows=csvRows(await r.text());if(rows.length<2)return[];
-    const h=rows[0].map(keyOf),col=k=>h.findIndex(x=>x.includes(k));
-    const iN=col('nombre'),iM=col('mensaje'),iC=Math.max(col('ciudad'),col('desde')),iT=0;
-    return rows.slice(1).filter(r=>r[iM]&&r[iM].trim()).map(r=>({name:(r[iN]||'').trim(),text:r[iM].trim(),city:iC>=0?(r[iC]||'').trim():'',when:(r[iT]||'').trim()}))}
+    const h=rows[0].map(keyOf),find=f=>h.findIndex((x,i)=>i>0&&f(x));
+    const iM=find(x=>/mensaje|message/.test(x));
+    const iC=find((x)=>/desde|ciudad|writing from|city/.test(x));
+    const iN=find((x)=>/nombre|name/.test(x)||(/^de\b|\bfrom\b/.test(x)&&!/desde|writing from/.test(x)));
+    const iT=0;
+    return rows.slice(1).filter(r=>r[iM]&&r[iM].trim()).map(r=>({name:(r[iN]||'').trim(),text:r[iM].trim(),city:iC>=0?(r[iC]||'').trim().replace(/^[—-]$/,''):'',when:(r[iT]||'').trim()}))}
   catch(e){return[]}}
 function parseManual(t){return t.split(/\r?\n/).filter(l=>!/^\s*#/.test(l)).join('\n').split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean).map(b=>{const m=b.match(/^([^:\n]{1,80}):\s*([\s\S]+)$/);return m?{name:m[1].trim(),text:m[2].trim(),city:'',when:''}:{name:'',text:b,city:'',when:''}})}
 const MES=['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
@@ -416,7 +453,7 @@ $('form').addEventListener('submit',async e=>{
   $('send').disabled=true;ok.textContent='Enviando tu postal… · Sending…';
   try{
     if(gform){
-      const body=new URLSearchParams();body.append(gform.nombre,who);body.append(gform.mensaje,msg);if(gform.ciudad)body.append(gform.ciudad,city);
+      const body=new URLSearchParams();body.append(gform.nombre,who);body.append(gform.mensaje,msg);if(gform.ciudad)body.append(gform.ciudad,city||'—');
       await fetch(gform.action,{method:'POST',mode:'no-cors',body});
       localItems.unshift({name:who,text:msg,city,when:''});renderWall();
       ok.textContent='¡Gracias! Tu postal ya está en el buzón. · Thank you! Your postcard is in the mailbox.';

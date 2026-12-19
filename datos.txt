@@ -5,8 +5,8 @@ Ciudad de origen: Houston
 Mensaje de la postal: Gracias por ser parte de nuestra historia. Te anunciamos que nos uniremos en una ceremonia por lo civil.
 Mensaje de la postal en inglés: Thank you for being part of our story. We are happy to announce that we will be united in a civil ceremony.
 Correo para mensajes: otniel.altamirano@gmail.com
-Formulario de mensajes:
-Hoja de mensajes:
+Formulario de mensajes: https://docs.google.com/forms/d/e/1FAIpQLSe_acyWI5eOaQacABQD_2WB0MHJy0sgJIqyC1yskm_czgBtZA/viewform?usp=pp_url&entry.637937980=MENSAJE&entry.668641767=NOMBRE&entry.2039520847=CIUDAD
+Hoja de mensajes: https://docs.google.com/spreadsheets/d/1VYoLlkMrvQBR2zvcyTBcJ9owVM1f85lri4SZTXODfZs/edit?usp=sharing
 
 # INSTRUCCIONES (las líneas que empiezan con # no aparecen en el sitio)
 # Cambia solo el texto que va después de los dos puntos. No borres las palabras de la izquierda.
